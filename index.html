@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>你的天赋适合什么赛道</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+:root{
+  --bg:#f3f6f4; --paper:#fbfdfb; --card:#ffffff;
+  --ink:#2f3835; --soft:#5f6a64; --faint:#96a099;
+  --teal:#5f9ea0; --teal-deep:#447d7f; --teal-soft:#e5f1f1;
+  --orange:#e0a458; --orange-soft:#f9eedd;
+  --blue:#7fa8c9; --blue-soft:#e9f1f7;
+  --green:#8fb89a; --green-soft:#e9f3ec;
+  --line:#e6ece7; --radius:24px;
+  --shadow:0 12px 34px rgba(80,100,90,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(1100px 680px at 85% -10%, rgba(224,164,88,.18), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(95,158,160,.16), transparent 55%),
+    var(--bg);
+  color:var(--ink); min-height:100vh; line-height:1.6;
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px;}
+.view{display:none;animation:fadeIn .45s ease both;}
+.view.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+#home{min-height:100vh;padding:40px 0;}
+#home.active{display:flex;flex-direction:column;justify-content:center;}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:42px 30px 34px;position:relative;overflow:hidden;}
+.hero .blob{position:absolute;width:180px;height:180px;border-radius:50%;filter:blur(10px);opacity:.5;}
+.hero .blob.b1{background:var(--teal-soft);top:-60px;right:-50px;}
+.hero .blob.b2{background:var(--orange-soft);bottom:-70px;left:-60px;}
+.hero .inner{position:relative;}
+.hero .kicker{letter-spacing:.3em;font-size:12px;color:var(--orange);margin-bottom:18px;}
+.hero h1{font-weight:900;font-size:30px;line-height:1.4;margin-bottom:16px;}
+.hero h1 .hl{color:var(--teal-deep);}
+.hero p.desc{color:var(--soft);font-size:15px;margin-bottom:26px;}
+.tag-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px;}
+.tag{font-size:13px;color:var(--teal-deep);background:var(--teal-soft);border-radius:999px;padding:6px 14px;}
+.meta-row{display:flex;gap:18px;padding:16px 0 26px;border-top:1px dashed var(--line);}
+.meta-row .m{flex:1;text-align:center;}
+.meta-row .m b{display:block;font-size:22px;color:var(--teal-deep);}
+.meta-row .m span{font-size:12px;color:var(--faint);}
+.btn{display:block;width:100%;border:none;cursor:pointer;font-family:inherit;font-size:17px;font-weight:700;letter-spacing:.14em;color:#fff;background:linear-gradient(135deg,var(--teal),var(--teal-deep));padding:17px 20px;border-radius:18px;box-shadow:0 12px 24px rgba(68,125,127,.3);transition:transform .18s ease,box-shadow .18s ease;}
+.btn:active{transform:translateY(2px);}
+.btn.ghost{background:transparent;color:var(--teal-deep);border:1.5px solid var(--teal);box-shadow:none;margin-top:14px;}
+.disclaimer{margin-top:22px;text-align:center;font-size:12px;color:var(--faint);}
+
+#quiz{padding:28px 0 40px;}
+.quiz-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.quiz-head .step{font-size:14px;color:var(--soft);white-space:nowrap;font-weight:500;}
+.progress{flex:1;height:9px;background:#e4ece7;border-radius:999px;overflow:hidden;}
+.progress i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--orange),var(--teal));transition:width .4s ease;}
+.q-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 24px 24px;margin-top:10px;}
+.q-index{font-size:12px;letter-spacing:.25em;color:var(--orange);margin-bottom:12px;}
+.q-title{font-size:21px;font-weight:700;line-height:1.55;margin-bottom:24px;}
+.opts{display:flex;flex-direction:column;gap:14px;}
+.opt{display:flex;gap:14px;align-items:flex-start;cursor:pointer;border:1.5px solid var(--line);border-radius:18px;padding:16px;background:var(--paper);transition:all .18s ease;}
+.opt:hover{border-color:var(--teal);}
+.opt .badge{flex:0 0 30px;height:30px;border-radius:10px;background:#eef0e6;color:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;}
+.opt .txt{font-size:15.5px;color:var(--ink);}
+.opt.selected{border-color:var(--teal);background:var(--teal-soft);}
+.opt.selected .badge{background:var(--teal);color:#fff;}
+.quiz-foot{display:flex;gap:12px;margin-top:22px;}
+.quiz-foot .btn{flex:1;}
+.btn-back{flex:0 0 48px;border:1.5px solid var(--line);background:var(--card);border-radius:18px;color:var(--soft);font-size:18px;cursor:pointer;}
+.q-card.enter{animation:qIn .38s ease both;}
+@keyframes qIn{from{opacity:0;transform:translateX(26px);}to{opacity:1;transform:translateX(0);}}
+
+#result{padding:30px 0 50px;}
+.result-card{background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;}
+.result-banner{padding:40px 26px 30px;text-align:center;color:#fff;}
+.result-banner .r-kicker{letter-spacing:.28em;font-size:12px;opacity:.9;margin-bottom:14px;}
+.result-banner .r-avatar{width:84px;height:84px;margin:0 auto 16px;border-radius:28px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;}
+.result-banner .r-name{font-size:28px;font-weight:900;letter-spacing:.06em;}
+.result-banner .r-cat{margin-top:8px;font-size:14px;opacity:.92;}
+.r-quote{margin:0 26px;padding:22px 20px;background:var(--orange-soft);border-left:3px solid var(--orange);border-radius:0 16px 16px 0;font-size:17px;font-weight:500;color:var(--ink);margin-top:24px;}
+.r-body{padding:26px 26px 10px;}
+.r-block{margin-bottom:24px;}
+.r-block h3{font-size:16px;color:var(--teal-deep);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.r-block h3::before{content:"";width:8px;height:8px;background:var(--orange);border-radius:3px;transform:rotate(45deg);}
+.r-block p{font-size:15px;color:var(--soft);}
+.trait-list{display:flex;flex-wrap:wrap;gap:10px;}
+.trait-list span{background:var(--teal-soft);color:var(--teal-deep);border-radius:999px;padding:7px 14px;font-size:13.5px;}
+.egg{background:var(--paper);border:1px dashed var(--orange);border-radius:16px;padding:16px 18px;font-size:14px;color:var(--brown,#b99b7a);}
+.bars{display:flex;flex-direction:column;gap:12px;}
+.bar-row{display:flex;align-items:center;gap:12px;}
+.bar-row .bl{flex:0 0 64px;font-size:13px;color:var(--soft);}
+.bar-row .bt{flex:1;height:9px;background:#eee3c9;border-radius:999px;overflow:hidden;}
+.bar-row .bt i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--orange),var(--teal));}
+.bar-row .bv{flex:0 0 30px;text-align:right;font-size:12px;color:var(--faint);}
+.r-note{font-size:12px;color:var(--faint);margin-top:8px;}
+.result-actions{padding:0 26px 30px;}
+.share-tip{text-align:center;font-size:12px;color:var(--faint);margin:18px 0 0;}
+
+@media (max-width:480px){
+  .hero{padding:32px 22px 26px;}
+  .hero h1{font-size:25px;}
+  .q-card{padding:24px 18px 18px;}
+  .q-title{font-size:19px;}
+  .result-banner .r-name{font-size:24px;}
+  .r-body{padding:22px 20px 8px;}
+  .result-actions{padding:0 20px 26px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="home" class="view active">
+    <div class="hero">
+      <div class="blob b1"></div><div class="blob b2"></div>
+      <div class="inner">
+        <div class="kicker">天 赋 与 赛 道 匹 配</div>
+        <h1>测一测你的天赋<br>适合走<span class="hl">什么赛道</span></h1>
+        <p class="desc">不考专业证书，从做事方式、兴趣偏好、协作习惯和抗压表现里，判断你的天赋更适配哪一类发展方向。</p>
+        <div class="tag-row">
+          <span class="tag">创意内容</span><span class="tag">技术钻研</span><span class="tag">商务拓展</span>
+          <span class="tag">统筹管理</span><span class="tag">表达传播</span><span class="tag">服务共情</span><span class="tag">自由创作</span>
+        </div>
+        <div class="meta-row">
+          <div class="m"><b>40</b><span>道生活选择题</span></div>
+          <div class="m"><b>7</b><span>类发展赛道</span></div>
+          <div class="m"><b>3</b><span>分钟左右</span></div>
+        </div>
+        <button type="button" class="btn" onclick="startQuiz()">开 始 测 试</button>
+        <p class="disclaimer">本测试仅供娱乐与方向参考，不构成职业规划、就业指导或专业心理诊断。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="quiz" class="view">
+    <div class="quiz-head">
+      <span class="step" id="stepText">1 / 40</span>
+      <div class="progress"><i id="barFill"></i></div>
+    </div>
+    <div class="q-card" id="qCard">
+      <div class="q-index" id="qIndex">第 1 题</div>
+      <div class="q-title" id="qTitle"></div>
+      <div class="opts" id="opts"></div>
+    </div>
+    <div class="quiz-foot">
+      <button type="button" class="btn-back" id="btnBack" onclick="prevQ()">←</button>
+      <button type="button" class="btn" id="btnNext" onclick="nextQ()">下一题</button>
+    </div>
+  </section>
+
+  <section id="result" class="view">
+    <div class="result-card" id="resultCard"></div>
+    <div class="result-actions">
+      <button type="button" class="btn ghost" onclick="restart()">再 测 一 次</button>
+      <p class="share-tip">截图保存本页，看看你的天赋更适合哪条赛道。</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const DIMS = {
+  creative:  {label:"创意内容"},
+  technical: {label:"技术钻研"},
+  business:  {label:"商务拓展"},
+  management:{label:"统筹管理"},
+  expression:{label:"表达传播"},
+  care:      {label:"服务共情"},
+  freelance: {label:"自由创作"}
+};
+
+const QUESTIONS = [
+  {q:"给你一个待办，你最先被哪类吸引？", options:[
+    {t:"想出新鲜点子和形式", d:"creative"},
+    {t:"琢磨背后逻辑和怎么实现", d:"technical"},
+    {t:"对接资源、找合适的人", d:"business"},
+    {t:"安排分工、把进度盯住", d:"management"}
+  ]},
+  {q:"空闲时你更愿意把时间花在？", options:[
+    {t:"做自己的小创作、爱好作品", d:"creative"},
+    {t:"钻研一门技能或工具", d:"technical"},
+    {t:"认识愿意倾听和陪伴的人", d:"care"},
+    {t:"独立安排自己的节奏", d:"freelance"}
+  ]},
+  {q:"哪种工作节奏最让你有劲？", options:[
+    {t:"不断有新挑战、新脑洞", d:"creative"},
+    {t:"沉下来把一件事做深做精", d:"technical"},
+    {t:"对外跑动、谈合作、拿结果", d:"business"},
+    {t:"自己说了算、自由安排", d:"freelance"}
+  ]},
+  {q:"团队里你最自然的发力点？", options:[
+    {t:"不断有新话题、能表达观点", d:"expression"},
+    {t:"解决技术和难点问题", d:"technical"},
+    {t:"拿下外部资源和客户", d:"business"},
+    {t:"协调人和事、对结果负责", d:"management"}
+  ]},
+  {q:"你更享受哪种成就感？", options:[
+    {t:"独立排好自己的那一摊事", d:"freelance"},
+    {t:"攻克一个难题、把系统跑通", d:"technical"},
+    {t:"谈成一单、拓展出一片市场", d:"business"},
+    {t:"带着团队把目标完成", d:"management"}
+  ]},
+  {q:"面对一份新内容或新产品，你先注意？", options:[
+    {t:"协调大家把目标落地", d:"management"},
+    {t:"稳不稳定、逻辑严不严谨", d:"technical"},
+    {t:"能不能卖出去、找到客户", d:"business"},
+    {t:"怎么分工推进、谁来做", d:"management"}
+  ]},
+  {q:"下面哪件事你做起来不费劲？", options:[
+    {t:"脑洞发散、想方案创意", d:"creative"},
+    {t:"拆解复杂问题、找规律", d:"technical"},
+    {t:"主动搭话、建立联系", d:"business"},
+    {t:"倾听并安抚别人", d:"care"}
+  ]},
+  {q:"你更适合的工作环境是？", options:[
+    {t:"鼓励脑洞、审美导向的", d:"creative"},
+    {t:"把复杂问题讲得让人听懂", d:"expression"},
+    {t:"对外连接、节奏快的", d:"business"},
+    {t:"规则清楚、各司其职的", d:"management"}
+  ]},
+  {q:"你的学习方式更接近？", options:[
+    {t:"跟着兴趣和灵感摸索", d:"creative"},
+    {t:"排好分工、盯住进度", d:"management"},
+    {t:"在表达和分享交流里学", d:"expression"},
+    {t:"自己摸索一套方法、独立完成", d:"freelance"}
+  ]},
+  {q:"遇到不懂的问题，你倾向？", options:[
+    {t:"换个有趣的角度试试看", d:"creative"},
+    {t:"查资料、抠细节搞明白", d:"technical"},
+    {t:"按自己节奏摸索搞明白", d:"freelance"},
+    {t:"先记下来，按自己节奏慢慢消化", d:"freelance"}
+  ]},
+  {q:"你更在意工作里的哪一点？", options:[
+    {t:"能不能发挥想象力", d:"creative"},
+    {t:"能不能沉淀硬本事", d:"technical"},
+    {t:"能不能积累资源和回报", d:"business"},
+    {t:"能不能照顾到人、提供帮助", d:"care"}
+  ]},
+  {q:"一群人头脑风暴，你常贡献？", options:[
+    {t:"天马行空的创意点子", d:"creative"},
+    {t:"这个想法可不可行、怎么落地", d:"technical"},
+    {t:"看谁来牵头、怎么分工", d:"management"},
+    {t:"怎么把大家意见收拢成方案", d:"management"}
+  ]},
+  {q:"你身上最被低估的能力是？", options:[
+    {t:"收拢意见、牵头推进", d:"management"},
+    {t:"钻进去解决问题的耐心", d:"technical"},
+    {t:"主动争取、链接他人的魄力", d:"business"},
+    {t:"把复杂事情讲清楚的表达", d:"expression"}
+  ]},
+  {q:"哪种状态最容易出活？", options:[
+    {t:"有灵感、有素材刺激的时候", d:"creative"},
+    {t:"不被打扰、专心致志的时候", d:"technical"},
+    {t:"有听众、能表达观点的时候", d:"expression"},
+    {t:"气氛轻松、有人倾诉陪伴的时候", d:"care"}
+  ]},
+  {q:"你更愿意把擅长用在？", options:[
+    {t:"做出好看好听的内容", d:"creative"},
+    {t:"搭建可靠的系统和工具", d:"technical"},
+    {t:"开拓市场、拓展渠道", d:"business"},
+    {t:"培训他人、传递经验", d:"expression"}
+  ]},
+  {q:"看一个项目值不值得做，你先判断？", options:[
+    {t:"有没有新鲜感和表现空间", d:"creative"},
+    {t:"技术上能不能实现、风险多大", d:"technical"},
+    {t:"能不能帮到具体的人", d:"care"},
+    {t:"需要多少人、怎么排期", d:"management"}
+  ]},
+  {q:"你和人打交道的强项是？", options:[
+    {t:"用创意和话题吸引人", d:"creative"},
+    {t:"把专业问题讲得清楚", d:"expression"},
+    {t:"维系关系、促成合作", d:"business"},
+    {t:"让人感到被理解和支持", d:"care"}
+  ]},
+  {q:"最适合你的成果形式是？", options:[
+    {t:"用语言和故事打动对方", d:"expression"},
+    {t:"一套可靠的方法或系统", d:"technical"},
+    {t:"一份谈下来的合作或订单", d:"business"},
+    {t:"一次被人记住的分享或演讲", d:"expression"}
+  ]},
+  {q:"面对重复枯燥的任务，你？", options:[
+    {t:"总想加点创意把它变有趣", d:"creative"},
+    {t:"自己摸索着独立完成", d:"freelance"},
+    {t:"换成能独立安排的事", d:"freelance"},
+    {t:"按自己节奏一件件做完", d:"freelance"}
+  ]},
+  {q:"你更佩服哪种人？", options:[
+    {t:"点子多、有才华的", d:"creative"},
+    {t:"技术硬、能啃硬骨头的", d:"technical"},
+    {t:"能稳住大局、带好团队的", d:"management"},
+    {t:"温柔靠谱、让人安心的", d:"care"}
+  ]},
+  {q:"选择方向时，你更看重？", options:[
+    {t:"能不能自由发挥创意", d:"creative"},
+    {t:"能不能靠专业能力吃饭", d:"technical"},
+    {t:"能不能积累人脉和资源", d:"business"},
+    {t:"能不能独立掌控自己的节奏", d:"freelance"}
+  ]},
+  {q:"团队卡住时，你更可能？", options:[
+    {t:"能按自己节奏自由安排", d:"freelance"},
+    {t:"排查技术和细节卡点", d:"technical"},
+    {t:"找外部合作方借力", d:"business"},
+    {t:"梳理分工、重新调度", d:"management"}
+  ]},
+  {q:"你表达自己的方式偏？", options:[
+    {t:"用作品、画面、审美表达", d:"creative"},
+    {t:"把专业内容讲得通俗", d:"expression"},
+    {t:"用沟通和说服打动对方", d:"expression"},
+    {t:"用行动和陪伴默默支持", d:"care"}
+  ]},
+  {q:"哪类反馈最能激励你？", options:[
+    {t:"觉得你有想法、有品味", d:"creative"},
+    {t:"认可你的专业和严谨", d:"technical"},
+    {t:"认可你的表达和感染力", d:"expression"},
+    {t:"说和你共事很暖心", d:"care"}
+  ]},
+  {q:"你更擅长处理哪类信息？", options:[
+    {t:"灵感、故事、视觉素材", d:"creative"},
+    {t:"数据、流程、技术细节", d:"technical"},
+    {t:"他人情绪和真实需求", d:"care"},
+    {t:"情绪、需求、人际关系", d:"care"}
+  ]},
+  {q:"一份工作长期做，你靠什么坚持？", options:[
+    {t:"不断有新的创作灵感", d:"creative"},
+    {t:"能力和作品持续精进", d:"technical"},
+    {t:"能自主掌控节奏和产出", d:"freelance"},
+    {t:"能帮到具体的人", d:"care"}
+  ]},
+  {q:"你在陌生环境里通常？", options:[
+    {t:"靠有趣的表达融入", d:"expression"},
+    {t:"先观察、找准自己的位置", d:"technical"},
+    {t:"主动出击、认识关键人", d:"business"},
+    {t:"安静适应、不急于表现", d:"freelance"}
+  ]},
+  {q:"你的想法落地时，更依赖？", options:[
+    {t:"好的创意和呈现形式", d:"creative"},
+    {t:"扎实的技术和执行", d:"technical"},
+    {t:"把想法清楚传递给他人", d:"expression"},
+    {t:"团队分工和统筹安排", d:"management"}
+  ]},
+  {q:"下面哪种成长路径更适合你？", options:[
+    {t:"从创意新人做到内容负责人", d:"creative"},
+    {t:"统筹人员和节奏安排", d:"management"},
+    {t:"从销售拓展做到商务负责人", d:"business"},
+    {t:"从执行者走到带团队的管理者", d:"management"}
+  ]},
+  {q:"你最容易被什么内容吸引？", options:[
+    {t:"设计、影视、音乐、脑洞创意", d:"creative"},
+    {t:"科普、技术教程、硬核干货", d:"technical"},
+    {t:"商业案例、谈判、人脉故事", d:"business"},
+    {t:"心理、情感、人际关系话题", d:"care"}
+  ]},
+  {q:"处理一件事，你的风格是？", options:[
+    {t:"先想怎么做得有特色", d:"creative"},
+    {t:"先摸清规则和底层逻辑", d:"technical"},
+    {t:"先看怎么分工协调更顺", d:"management"},
+    {t:"先照顾相关人的感受", d:"care"}
+  ]},
+  {q:"你希望自己的不可替代性来自？", options:[
+    {t:"独特的创意和审美", d:"creative"},
+    {t:"过硬的专业技术", d:"technical"},
+    {t:"广泛的人脉和渠道", d:"business"},
+    {t:"强大的沟通和感染力", d:"expression"}
+  ]},
+  {q:"面对压力任务，你？", options:[
+    {t:"用创意和巧劲找捷径", d:"creative"},
+    {t:"埋头攻坚、逐个解决", d:"technical"},
+    {t:"对外协调资源、分头推进", d:"business"},
+    {t:"稳住大家情绪、协调分工", d:"management"}
+  ]},
+  {q:"你更适合做台前还是幕后？", options:[
+    {t:"台前展示作品和创意", d:"creative"},
+    {t:"幕后搭建系统、打磨技术", d:"technical"},
+    {t:"独立完成、自己说了算", d:"freelance"},
+    {t:"幕后支持、保障团队运转", d:"care"}
+  ]},
+  {q:"你的计划能力更偏向？", options:[
+    {t:"留出想象空间、灵活调整", d:"creative"},
+    {t:"独立打磨、自己说了算", d:"freelance"},
+    {t:"定目标、找渠道、拿结果", d:"business"},
+    {t:"排分工、控进度、保交付", d:"management"}
+  ]},
+  {q:"一段合作里，你最在意？", options:[
+    {t:"彼此能碰撞出新点子", d:"creative"},
+    {t:"专业上互相补位", d:"technical"},
+    {t:"能不能坦诚表达、互相倾听", d:"expression"},
+    {t:"沟通舒服、被尊重", d:"care"}
+  ]},
+  {q:"你更想用天赋解决什么问题？", options:[
+    {t:"把普通的事变得好看有趣", d:"creative"},
+    {t:"把复杂的技术问题搞定", d:"technical"},
+    {t:"把产品卖出去、把路拓宽", d:"business"},
+    {t:"把信息和观点传递给更多人", d:"expression"}
+  ]},
+  {q:"什么样的考核方式更激励你？", options:[
+    {t:"看作品质量和创意亮点", d:"creative"},
+    {t:"看技术深度和解决问题能力", d:"technical"},
+    {t:"看自主完成度和个人作品", d:"freelance"},
+    {t:"看他人满意度和反馈评价", d:"care"}
+  ]},
+  {q:"你在团队里常被感谢的是？", options:[
+    {t:"多亏你想出这个点子", d:"creative"},
+    {t:"多亏你把技术难题解决了", d:"technical"},
+    {t:"多亏你协调到位、安排妥当", d:"management"},
+    {t:"多亏你一直陪着我们、很暖心", d:"care"}
+  ]},
+  {q:"如果自由选择赛道，你最想？", options:[
+    {t:"做自由创意人，产出自己的作品", d:"creative"},
+    {t:"做技术专家，深耕一个领域", d:"technical"},
+    {t:"做商务开拓者，闯出新市场", d:"business"},
+    {t:"做独立创作者，按自己节奏生活", d:"freelance"}
+  ]}
+];
+
+const PERSONAS = {
+  creative:{
+    name:"创意内容赛道", title:"脑洞主理人", avatar:"创",
+    traits:["脑洞活跃","审美在线","点子新鲜","喜欢表现"],
+    reason:"你对新鲜事物和美感敏感，想法多、形式活，擅长把普通内容做出记忆点。你更适合需要灵感、审美和表达空间的方向，而不是刻板重复的事务。",
+    scenes:["创意策划与选题","视觉与内容呈现","氛围和调性打造","需要脑洞的头脑风暴"],
+    careers:["广告文案","平面 / UI 设计","短视频编导","插画绘画","品牌创意"],
+    hidden:"你的隐藏优势是「创意转化力」——你能把模糊的感觉变成具体可见的作品，这种从灵感到成品的能力，是内容和创意领域很稀缺的天赋。",
+    egg:"彩蛋：你收藏的参考图、灵感片段，比一般人多得多。",
+    quote:"“给我一个题材，我还你一个有画面感的答案。”",
+    banner:"linear-gradient(160deg,#9c7fb8,#6f548a)"
+  },
+  technical:{
+    name:"技术钻研赛道", title:"硬核工匠", avatar:"技",
+    traits:["逻辑严谨","擅长啃硬骨头","专注深耕","讲究可靠"],
+    reason:"你习惯先把底层逻辑搞明白，耐得住反复调试和打磨。你适合需要专业深度、解决复杂问题的方向，靠扎实本事吃饭，越钻研越有竞争力。",
+    scenes:["攻克技术难点","搭建和维护系统","拆解复杂逻辑","深耕一门硬技能"],
+    careers:["研发工程师","数据分析","算法 / 工程","技术专家","测试运维"],
+    hidden:"你的隐藏优势是「深度钻研力」——你坐得住、钻得进，能把别人嫌麻烦的问题一点点啃下来，这种专业深度会随时间变成很强的壁垒。",
+    egg:"彩蛋：你研究起感兴趣的技术，能忽略周围的人说话。",
+    quote:"“把根逻辑摸清，难题就只剩动手而已。”",
+    banner:"linear-gradient(160deg,#5f9ea0,#3f7678)"
+  },
+  business:{
+    name:"商务拓展赛道", title:"开路先锋", avatar:"拓",
+    traits:["主动争取","擅长连接","敢谈敢冲","资源意识强"],
+    reason:"你外向、敢开口，擅长找关系、谈合作、把机会变成结果。你适合需要对外连接、开拓市场和积累人脉的方向，行动力和脸皮厚度是你的本钱。",
+    scenes:["客户开发与维护","渠道合作对接","市场开拓谈判","资源链接整合"],
+    careers:["销售 BD","市场拓展","渠道合作","商务谈判","客户开发"],
+    hidden:"你的隐藏优势是「开拓连接力」——你不怕被拒绝，能在陌生关系里找到机会，这种主动争取和链接他人的能力，在商务场景里非常值钱。",
+    egg:"彩蛋：你加到的联系方式，往往比身边人多一大截。",
+    quote:"“路不是等出来的，是一步步谈出来、跑出来的。”",
+    banner:"linear-gradient(160deg,#e0a458,#b57e38)"
+  },
+  management:{
+    name:"统筹管理赛道", title:"调度中枢", avatar:"统",
+    traits:["善于分工","对结果负责","调度协调","稳住全局"],
+    reason:"你看得懂全局，能把人和事安排妥当，愿意为最终结果兜底。你适合需要分工调度、推进落地和带团队的方向，天生有把散件拼成整体的能力。",
+    scenes:["团队分工与进度把控","跨部门协调","项目推进交付","局面统筹安排"],
+    careers:["项目经理","团队主管","运营负责人","活动统筹","流程管理"],
+    hidden:"你的隐藏优势是「全局调度力」——你知道谁该干什么、先后怎么排，能让一群人形成合力，这种把事情推成的统筹能力是管理者的核心。",
+    egg:"彩蛋：你不自觉就会替别人把活儿安排明白。",
+    quote:"“事再杂，理清分工就有了主心骨。”",
+    banner:"linear-gradient(160deg,#7fa8c9,#567f9e)"
+  },
+  expression:{
+    name:"表达传播赛道", title:"发声者", avatar:"达",
+    traits:["善于讲述","有感染力","观点输出","共情表达"],
+    reason:"你能把想法讲得让人听得进去，也懂得照顾听众情绪。你适合需要输出观点、传递信息、打动他人的方向，语言和感染力就是你的工具。",
+    scenes:["观点输出与分享","面向人群讲述","内容传播沟通","培训与讲解"],
+    careers:["主播博主","培训讲师","公关传播","内容编辑","演讲主持"],
+    hidden:"你的隐藏优势是「共情表达力」——你既讲得清道理，又接得住情绪，能让信息真正传进别人心里，这种表达在传播和沟通类工作里很吃香。",
+    egg:"彩蛋：你随口讲的一段经历，常被人说“听着很有意思”。",
+    quote:"“好的表达，是把心里的话讲到别人心里去。”",
+    banner:"linear-gradient(160deg,#d98a8a,#ad5f5f)"
+  },
+  care:{
+    name:"服务共情赛道", title:"暖心后盾", avatar:"护",
+    traits:["耐心倾听","照顾感受","维护关系","让人安心"],
+    reason:"你敏感于别人的情绪，愿意耐心陪伴和提供支持。你适合需要理解人、帮助人、维护长期关系的方向，你的体贴和稳定能让用户和伙伴感到被照顾。",
+    scenes:["倾听陪伴与安抚","客户 / 用户关系维护","团队情绪支持","社群关怀运营"],
+    careers:["人力资源","客户服务","用户运营","社工 / 心理支持","社群关怀"],
+    hidden:"你的隐藏优势是「情感支持力」——你能接住别人的情绪、让人安心，这种让人愿意信任和留下的能力，在服务和关系型工作里很难替代。",
+    egg:"彩蛋：朋友有心事，第一时间想到的常常是你。",
+    quote:"“被人放心地依靠，本身就是一种价值。”",
+    banner:"linear-gradient(160deg,#8fb89a,#63916f)"
+  },
+  freelance:{
+    name:"自由创作赛道", title:"独立经营者", avatar:"独",
+    traits:["自主自律","多才多艺","节奏自控","适应力强"],
+    reason:"你不习惯被固定流程绑住，更想自己掌控节奏、独立产出。你适合自由度高、能多线发展的方向，靠自律和综合能力安排自己的工作与生活。",
+    scenes:["独立承接项目","个人品牌与作品输出","多技能斜杠发展","远程自主协作"],
+    careers:["自由职业","独立创作者","斜杠接单","个人工作室","远程协作"],
+    hidden:"你的隐藏优势是「自主驱动力」——没人盯着也能安排好自己，能同时驾驭多种技能和节奏，这种独立经营能力适合走自由和个人化路线。",
+    egg:"彩蛋：你脑子里已经盘过好几种“自己单干”的方案。",
+    quote:"“我想按自己的节奏，把一身本事活成自己的招牌。”",
+    banner:"linear-gradient(160deg,#a8a0c9,#776e9e)"
+  }
+};
+
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+const $ = id => document.getElementById(id);
+
+function showView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  $(name).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function startQuiz(){ current=0; answers=new Array(QUESTIONS.length).fill(null); showView("quiz"); renderQ(false); }
+function renderQ(animate=true){
+  const q=QUESTIONS[current];
+  $("stepText").textContent=(current+1)+" / "+QUESTIONS.length;
+  $("barFill").style.width=(current/QUESTIONS.length*100)+"%";
+  $("qIndex").textContent="第 "+(current+1)+" 题";
+  $("qTitle").textContent=q.q;
+  const box=$("opts"); box.innerHTML="";
+  const letters=["A","B","C","D"];
+  q.options.forEach((op,i)=>{
+    const div=document.createElement("div");
+    div.className="opt"+(answers[current]===i?" selected":"");
+    div.innerHTML=`<div class="badge">${letters[i]}</div><div class="txt">${op.t}</div>`;
+    div.onclick=()=>selectOption(i);
+    box.appendChild(div);
+  });
+  $("btnNext").textContent=current===QUESTIONS.length-1?"查看结果":"下一题";
+  $("btnBack").style.visibility=current===0?"hidden":"visible";
+  if(animate){const card=$("qCard");card.classList.remove("enter");void card.offsetWidth;card.classList.add("enter");}
+}
+function selectOption(i){ answers[current]=i; [...$("opts").children].forEach((el,idx)=>el.classList.toggle("selected",idx===i)); }
+function nextQ(){
+  if(answers[current]===null){ $("qCard").animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:300}); return; }
+  if(current<QUESTIONS.length-1){current++;renderQ();}else{finish();}
+}
+function prevQ(){ if(current>0){current--;renderQ();} }
+
+function calcScores(){
+  const scores={creative:0,technical:0,business:0,management:0,expression:0,care:0,freelance:0};
+  answers.forEach((ans,qi)=>{ if(ans===null)return; scores[QUESTIONS[qi].options[ans].d]+=3; });
+  return scores;
+}
+function pickPersona(scores){ const order=Object.keys(PERSONAS);let best=order[0]; order.forEach(k=>{if(scores[k]>scores[best])best=k;}); return best; }
+function finish(){ const scores=calcScores(); renderResult(pickPersona(scores),scores); showView("result"); }
+function renderResult(key,scores){
+  const p=PERSONAS[key]; const max=Math.max(1,...Object.values(scores));
+  const bars=Object.keys(DIMS).map(k=>{const w=Math.round(scores[k]/max*100);return `<div class="bar-row"><div class="bl">${DIMS[k].label}</div><div class="bt"><i style="width:${w}%"></i></div><div class="bv">${scores[k]}</div></div>`;}).join("");
+  $("resultCard").innerHTML=`
+    <div class="result-banner" style="background:${p.banner}">
+      <div class="r-avatar">${p.avatar}</div>
+      <div class="r-kicker">你 天 赋 最 适 配 的 方 向</div>
+      <div class="r-name">${p.name}</div>
+      <div class="r-cat">${p.title} · 与你高度契合</div>
+    </div>
+    <div class="r-quote">${p.quote}</div>
+    <div class="r-body">
+      <div class="r-block"><h3>天赋特点</h3><div class="trait-list">${p.traits.map(t=>`<span>${t}</span>`).join("")}</div></div>
+      <div class="r-block"><h3>匹配理由</h3><p>${p.reason}</p></div>
+      <div class="r-block"><h3>适合你的发挥场景</h3><div class="trait-list">${p.scenes.map(t=>`<span>${t}</span>`).join("")}</div></div>
+      <div class="r-block"><h3>相关方向参考</h3><div class="trait-list">${p.careers.map(t=>`<span>${t}</span>`).join("")}</div><p class="r-note">* 方向仅为趣味参考，不构成职业规划建议。</p></div>
+      <div class="r-block"><h3>隐藏优势</h3><p>${p.hidden}</p></div>
+      <div class="r-block"><h3>趣味彩蛋</h3><div class="egg">${p.egg}</div></div>
+      <div class="r-block"><h3>你的七维画像</h3><div class="bars">${bars}</div></div>
+    </div>`;
+}
+function restart(){ showView("home"); }
+if(QUESTIONS.length!==40) console.warn("题目数量为 "+QUESTIONS.length+"，预期 40");
+</script>
+</body>
+</html>
